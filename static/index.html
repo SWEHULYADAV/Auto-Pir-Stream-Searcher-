@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex,nofollow" />
+  <title>AntiPiracy Evidence Collector — Teamate</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="/static/app.css" />
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════════════════ -->
+<!--  App shell                                                             -->
+<!-- ══════════════════════════════════════════════════════════════════════ -->
+<div id="app">
+
+  <!-- ── Header ─────────────────────────────────────────────────────── -->
+  <header>
+    <div class="brand">
+      <div class="brand-mark">⚖</div>
+      <div class="brand-text">
+        <div class="brand-name">AntiPiracy Evidence Collector</div>
+        <div class="brand-sub">Teamate · Forensic Automation</div>
+      </div>
+    </div>
+
+    <div class="header-center">
+      <div id="case-chip" class="case-chip">
+        <span class="chip-dot"></span>
+        <span class="chip-label">Case</span>
+        <span class="chip-id" id="chip-case-id">—</span>
+        <span class="chip-label">·</span>
+        <span class="chip-timer" id="chip-timer">0s</span>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <div class="health-pill">
+        <span id="hb-dot" class="health-dot"></span>
+        <span id="hb-text">checking…</span>
+      </div>
+      <button id="token-btn" class="icon-btn" title="API Token">🔑</button>
+      <button id="theme-toggle" class="icon-btn" title="Toggle theme">☀</button>
+    </div>
+  </header>
+
+  <!-- ── Main layout: sidebar + main ────────────────────────────────── -->
+  <div class="layout">
+
+    <!-- ── Sidebar (form) ─────────────────────────────────────────── -->
+    <aside class="sidebar">
+
+      <div class="sb-group">
+        <div class="sb-title">Target</div>
+
+        <div class="field">
+          <label for="f-url">Suspected URL <span class="req">required</span></label>
+          <input id="f-url" type="text" placeholder="https://suspected-site.com/live/match" />
+          <div class="hint">Enter the page where you suspect infringing content is hosted or embedded.</div>
+        </div>
+
+        <div class="field">
+          <label for="f-case">Case ID <span class="hint" style="font-weight:500">optional</span></label>
+          <input id="f-case" type="text" placeholder="Auto-generated if blank (CASE-xxx)" />
+        </div>
+
+        <div class="field">
+          <label for="f-content-type">Content Type</label>
+          <select id="f-content-type">
+            <option value="sports">🏆 Sports / Live Event</option>
+            <option value="movie">🎬 Movie / Film</option>
+            <option value="tv_show">📺 TV Show / OTT Series</option>
+            <option value="music">🎵 Music / Concert</option>
+            <option value="event">🎤 Event / Ceremony</option>
+            <option value="other">📦 Other</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="sb-group">
+        <div class="sb-title">Content Identity</div>
+
+        <div class="field">
+          <label id="lbl-sport" for="f-sport">Sport / Category</label>
+          <input id="f-sport" type="text" placeholder="Cricket, Football…" />
+        </div>
+
+        <div class="field">
+          <label id="lbl-event" for="f-event">Event / Match Name</label>
+          <input id="f-event" type="text" placeholder="IPL 2026, UCL Final…" />
+        </div>
+
+        <div class="field">
+          <label id="lbl-teams" for="f-teams">Teams / Participants</label>
+          <input id="f-teams" type="text" placeholder="CSK vs SRH, Real Madrid vs PSG…" />
+        </div>
+      </div>
+
+      <div class="sb-group">
+        <div class="sb-title">Legal</div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="f-rights">Rights Holder</label>
+            <input id="f-rights" type="text" placeholder="JioHotstar, BCCI…" />
+          </div>
+          <div class="field">
+            <label for="f-officer">Officer</label>
+            <input id="f-officer" type="text" placeholder="Initials or ID" />
+          </div>
+        </div>
+      </div>
+
+      <div class="sb-group">
+        <div class="sb-title">Preset Intelligence</div>
+
+        <div class="field">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <label for="f-preset" style="margin-bottom:0">Load Preset</label>
+            <button id="f-preset-refresh" type="button" class="btn-copy" title="Refresh preset list">⟳</button>
+          </div>
+          <select id="f-preset">
+            <option value="">No preset — fresh run</option>
+          </select>
+          <div id="preset-summary" class="preset-card">No preset loaded. Fresh web research will run for this case.</div>
+        </div>
+
+        <div id="preset-save-row" class="chk-row">
+          <input id="f-save-preset" type="checkbox" />
+          <div>
+            <label for="f-save-preset">Save / Update Preset</label>
+            <div class="chk-sub">Reuse this match for other domains in seconds</div>
+          </div>
+        </div>
+
+        <div class="field" style="margin-top:10px">
+          <input id="f-preset-name" type="text" placeholder="Preset name (auto-generated)" style="display:none" />
+          <div id="preset-mode" class="hint">Preset save is off. This run will not create/update presets.</div>
+        </div>
+      </div>
+
+      <div class="sb-group">
+        <div class="sb-title">Runtime</div>
+
+        <div id="headed-row" class="chk-row active">
+          <input id="f-headed" type="checkbox" checked />
+          <div>
+            <label for="f-headed">Headed Browser Mode</label>
+            <div class="chk-sub">Visible browser — best for anti-bot / CAPTCHA challenges</div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:8px;margin-top:14px">
+          <button id="btn-collect" class="btn btn-primary" style="flex:1">
+            <span class="spinner" id="spinner"></span>
+            <span id="btn-label">🔍 Collect Evidence</span>
+          </button>
+          <button id="btn-stop" class="btn btn-danger" style="display:none">⏹ Stop</button>
+        </div>
+        <div class="hint" style="margin-top:8px">Shortcut: <kbd>Ctrl + Enter</kbd></div>
+      </div>
+    </aside>
+
+    <!-- ── Main ───────────────────────────────────────────────────── -->
+    <div class="main">
+
+      <!-- Status strip -->
+      <div id="status-strip" class="status-strip">
+        <span class="status-dot"></span>
+        <span class="status-text">Ready — fill in case details and click Collect Evidence.</span>
+        <span id="status-meta" class="status-meta"></span>
+      </div>
+
+      <!-- Tabs -->
+      <div class="tabs">
+        <button class="tab active" data-tab="pipeline">Pipeline</button>
+        <button class="tab"         data-tab="feed">Live Feed</button>
+        <button class="tab"         data-tab="evidence">Evidence Report</button>
+        <button class="tab"         data-tab="raw">Raw JSON</button>
+        <div style="flex:1"></div>
+        <button id="btn-copy-json"     class="btn btn-ghost" style="padding:6px 12px;font-size:11.5px">📋 Copy JSON</button>
+        <button id="btn-download-json" class="btn btn-ghost" style="padding:6px 12px;font-size:11.5px">⤓ JSON</button>
+        <button id="btn-download-pdf"  class="btn btn-ghost" style="padding:6px 12px;font-size:11.5px">📄 PDF</button>
+      </div>
+
+      <!-- Tab panels -->
+      <div class="tab-panels">
+
+        <!-- Pipeline tab -->
+        <div class="tab-panel active" data-tab="pipeline">
+          <div class="pipeline-grid">
+
+            <!-- Phase timeline -->
+            <div class="pl-card">
+              <div class="pl-head">
+                <div class="pl-head-icon">⏱</div>
+                <div class="pl-head-title">Collection Pipeline</div>
+                <div class="pl-head-meta">real-time phases + duration</div>
+              </div>
+              <div class="pl-body">
+                <div id="phase-list" class="phases"></div>
+                <div id="phase-gantt" class="pl-gantt" style="display:none"></div>
+              </div>
+            </div>
+
+            <!-- AI decisions -->
+            <div class="pl-card">
+              <div class="pl-head">
+                <div class="pl-head-icon">🧠</div>
+                <div class="pl-head-title">AI Decisions</div>
+                <div class="pl-head-meta">AI verdicts per stream</div>
+              </div>
+              <div class="pl-body">
+                <div id="ai-decisions" class="ai-decisions"></div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Feed tab -->
+        <div class="tab-panel" data-tab="feed">
+          <div class="pl-card">
+            <div class="pl-head">
+              <div class="pl-head-icon">📡</div>
+              <div class="pl-head-title">Live Events</div>
+              <div class="pl-head-meta">streaming progress · filter &amp; review</div>
+            </div>
+            <div id="feed-toolbar" class="feed-toolbar">
+              <div class="feed-filter">
+                <button data-filter="all"     class="on">All</button>
+                <button data-filter="info">Info</button>
+                <button data-filter="success">Success</button>
+                <button data-filter="warn">Warn</button>
+                <button data-filter="error">Error</button>
+              </div>
+              <div id="feed-count" class="feed-count">0 events</div>
+            </div>
+            <div id="feed-body" class="feed-body">
+              <div class="empty-note">No events yet. Start a collection to see the live feed.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Evidence tab -->
+        <div class="tab-panel" data-tab="evidence">
+          <div id="evidence-top" class="evidence-top"></div>
+          <div id="evidence-cards"></div>
+          <div class="empty-hero" id="evidence-empty" style="display:block">
+            <div class="big-icon">🔍</div>
+            <div class="big-title">No evidence yet</div>
+            <div class="big-sub">Run a collection from the sidebar. The full forensic report including matched stream URLs, AI verdicts, bitrate proof, TLS fingerprints, payment trails and chain-of-custody screenshots will appear here.</div>
+          </div>
+        </div>
+
+        <!-- Raw JSON tab -->
+        <div class="tab-panel" data-tab="raw">
+          <div class="pl-card">
+            <div class="pl-head">
+              <div class="pl-head-icon">{ }</div>
+              <div class="pl-head-title">Raw Evidence Record (JSON)</div>
+              <div class="pl-head-meta">full unredacted payload</div>
+            </div>
+            <pre id="json-view" class="json-view">Run a collection to view the full JSON evidence record here.</pre>
+          </div>
+        </div>
+
+      </div><!-- /tab-panels -->
+    </div><!-- /main -->
+  </div><!-- /layout -->
+</div><!-- /app -->
+
+<!-- ══════════════════════════════════════════════════════════════════════ -->
+<!--  Overlays                                                              -->
+<!-- ══════════════════════════════════════════════════════════════════════ -->
+
+<!-- Match banner -->
+<div id="match-banner" class="match-banner">
+  <div class="match-banner-icon">🚨</div>
+  <div class="match-banner-body">
+    <div class="match-banner-title">Infringing Stream Confirmed</div>
+    <div id="mb-url"  class="match-banner-url"></div>
+    <div id="mb-desc" class="match-banner-desc"></div>
+  </div>
+  <button id="mb-close" class="match-banner-close">✕</button>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast"></div>
+
+<!-- Lightbox -->
+<div id="lightbox" class="lightbox">
+  <img id="lb-img" alt="screenshot" />
+</div>
+
+<!-- Token modal -->
+<div id="tk-modal" class="modal-backdrop">
+  <div class="modal">
+    <h3>API Token</h3>
+    <p>Required to call <code>/evidence/collect</code>, view screenshots and stream live events. Stored locally in this browser.</p>
+    <div class="field">
+      <label for="tk-input">X-API-Token</label>
+      <input id="tk-input" type="text" placeholder="paste token here" />
+    </div>
+    <div class="modal-actions">
+      <button id="tk-cancel" class="btn btn-ghost">Cancel</button>
+      <button id="tk-save"   class="btn btn-primary">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Runtime decision modal -->
+<div id="decision-modal" class="modal-backdrop">
+  <div class="modal decision-modal">
+    <h3 id="decision-title">Decision Required</h3>
+    <p id="decision-message">Choose how to proceed.</p>
+    <div id="decision-meta" class="hint" style="margin-bottom:10px"></div>
+    <div id="decision-actions" class="modal-actions" style="justify-content:flex-start;flex-wrap:wrap"></div>
+  </div>
+</div>
+
+<script src="/static/app.js" defer></script>
+</body>
+</html>

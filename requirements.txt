@@ -1,0 +1,22 @@
+beautifulsoup4
+dnspython
+duckduckgo-search
+fastapi
+httpx
+litellm
+lxml
+Pillow
+playwright
+pydantic
+pydantic-settings
+python-multipart
+python-whois
+reportlab
+requests
+uvicorn[standard]
+websockets
+# Patchright: Playwright drop-in with CDP-level stealth patches (Chromium only).
+# Optional — set STEALTH_BACKEND=patchright in .env to activate. If missing,
+# the stealth_backend resolver falls back to stock Playwright silently.
+# After install, also run: `patchright install chromium`
+patchright
